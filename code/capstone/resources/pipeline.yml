@@ -1,0 +1,13 @@
+resources:
+  pipelines:
+    kirana:
+      name: kirana_medallion
+      serverless: true
+      catalog: ${var.catalog}
+      schema: silver
+      root_path: ../src                 # added to sys.path, so "from kirana..." works
+      libraries:
+        - glob:
+            include: ../src/pipeline/**
+      configuration:
+        kirana.catalog: ${var.catalog}

@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    kirana_daily:
+      name: kirana_daily
+      max_concurrent_runs: 1
+      parameters:
+        - name: run_date
+          default: "2026-11-01"
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: generate_day
+          notebook_task:
+            notebook_path: ../src/notebooks/generate_day.py
+        - task_key: refresh
+          depends_on:
+            - task_key: generate_day
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.kirana.id}
+          max_retries: 1
+        - task_key: quality_gate
+          depends_on:
+            - task_key: refresh
+          notebook_task:
+            notebook_path: ../src/notebooks/quality_gate.py
+      email_notifications:
+        on_failure:
+          - ${var.notify}

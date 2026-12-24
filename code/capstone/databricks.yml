@@ -1,0 +1,31 @@
+bundle:
+  name: kirana-capstone
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog for all tables of this environment
+  warehouse_id:
+    description: SQL warehouse for the alert
+  notify:
+    default: data-oncall@example.com
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-1111111111111111.1.azuredatabricks.net
+    variables:
+      catalog: kirana_dev
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-2222222222222222.2.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: kirana_prod
+    run_as:
+      service_principal_name: 11111111-aaaa-bbbb-cccc-222222222222
